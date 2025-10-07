@@ -3,8 +3,6 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:pdf_scanner/Model/scanned_document.dart';
 import 'package:pdf_scanner/Screens/home_screen.dart';
 import 'package:pdf_scanner/Utils/app_theme.dart';
-
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 

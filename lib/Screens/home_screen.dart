@@ -34,19 +34,44 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _scanDocument() async {
     try {
-      // Request permissions
-      final hasPermissions = await _permissionService.requestScanPermissions();
-      if (!hasPermissions) {
-        if (!mounted) return;
-        ErrorDialog.show(
-          context,
-          'Camera and storage permissions are required to scan documents.',
-        );
-        return;
+      // Check if permissions are already granted
+      final hasPerms = await _permissionService.hasPermissions();
+      
+      if (!hasPerms) {
+        // Request permissions
+        final granted = await _permissionService.requestScanPermissions();
+        
+        if (!granted) {
+          if (!mounted) return;
+          
+          // Show dialog with option to open settings
+          final openSettings = await ConfirmationDialog.show(
+            context: context,
+            title: 'Permissions Required',
+            message: _permissionService.getPermissionRationale() +
+                     '\n\nWould you like to open settings to grant permissions?',
+            confirmText: 'Open Settings',
+            cancelText: 'Cancel',
+          );
+          
+          if (openSettings == true) {
+            await _permissionService.openSettings();
+          }
+          return;
+        }
       }
+
+      // Show loading while scanner initializes
+      if (!mounted) return;
+      LoadingDialog.show(context, 'Opening scanner...');
 
       // Scan documents
       final scannedImages = await _scannerService.scanDocuments();
+      
+      // Hide loading
+      if (!mounted) return;
+      LoadingDialog.hide(context);
+
       if (scannedImages == null || scannedImages.isEmpty) {
         return; // User cancelled
       }
@@ -56,7 +81,11 @@ class _HomeScreenState extends State<HomeScreen> {
       _navigateToFilterScreen(scannedImages);
     } catch (e) {
       if (!mounted) return;
-      ErrorDialog.show(context, e.toString());
+      LoadingDialog.hide(context);
+      ErrorDialog.show(
+        context,
+        'Failed to scan document. Please try again.\n\nError: ${e.toString()}',
+      );
     }
   }
 

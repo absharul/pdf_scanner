@@ -2,8 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:pdf_scanner/Screens/Editor/reorder_screen.dart';
 import 'package:pdf_scanner/Services/image_service.dart';
-
-
 class FilterScreen extends StatefulWidget {
   final List<File> images;
   final Future<void> Function({
