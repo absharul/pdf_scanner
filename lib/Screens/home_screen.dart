@@ -42,6 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final granted = await _permissionService.requestScanPermissions();
         
         if (!granted) {
+          await Future.delayed(const Duration(milliseconds: 300));
           if (!mounted) return;
           
           // Show dialog with option to open settings
